@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoSQL Cassandra & HBase Web Demo</title>
+
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --border: #e5e7eb;
+      --primary: #1f2937;
+      --accent: #0f766e;
+      --info: #4f46e5;
+      --shadow: 0 18px 44px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      place-items: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+    }
+
+    .shell {
+      width: min(960px, calc(100vw - 32px));
+      padding: 28px;
+    }
+
+    .hero {
+      margin-bottom: 22px;
+      padding: 30px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 38px;
+      line-height: 1.14;
+    }
+
+    p {
+      max-width: 760px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .entry {
+      display: block;
+      min-height: 190px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .entry strong {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 22px;
+    }
+
+    .entry span {
+      display: inline-flex;
+      margin-top: 18px;
+      padding: 11px 15px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+    }
+
+    .entry.shop span {
+      background: var(--accent);
+    }
+
+    .entry.dashboard span {
+      background: var(--info);
+    }
+
+    @media (max-width: 720px) {
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 30px;
+      }
+
+      .shell {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="shell">
+    <section class="hero">
+      <h1>NoSQL Cassandra & HBase Web Demo</h1>
+      <p>
+        Bu demo iki bölüme ayrılmıştır: kullanıcı odaklı e-ticaret event simülasyonu
+        ve canlı Cassandra/HBase demo paneli.
+      </p>
+    </section>
+
+    <section class="actions">
+      <a class="entry shop" href="shop.html">
+        <strong>E-Ticaret Simülasyonu</strong>
+        <p>Ürün kartlarından event üret, REST API ile backend'e gönder ve Cassandra yazımını tetikle.</p>
+        <span>Shop Sayfasını Aç</span>
+      </a>
+
+      <a class="entry dashboard" href="technical.html">
+        <strong>Canlı Demo Paneli</strong>
+        <p>Pipeline, metrikler, Cassandra yazma/okuma sonucu ve HBase model karşılığını canlı izle.</p>
+        <span>Canlı Paneli Aç</span>
+      </a>
+    </section>
+  </main>
+</body>
+</html>

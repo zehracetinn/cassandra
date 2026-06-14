@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoSQL Live Demo</title>
+
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #172033;
+      --muted: #667085;
+      --border: #e5e7eb;
+      --primary: #1f2937;
+      --accent: #4f46e5;
+      --success: #0f766e;
+      --success-soft: #ecfdf5;
+      --warning: #f97316;
+      --warning-soft: #fff7ed;
+      --code-bg: #111827;
+      --code-text: #d1fae5;
+      --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    button.secondary {
+      background: var(--accent);
+    }
+
+    button.success {
+      background: var(--success);
+    }
+
+    button.light {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 24px;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .page {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero,
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+      font-size: 32px;
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .pipeline-step {
+      position: relative;
+      min-height: 92px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.04);
+      transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+    }
+
+    .pipeline-step.active {
+      border-color: var(--accent);
+      background: #eef2ff;
+      transform: translateY(-2px);
+      animation: pulse 900ms ease-in-out infinite alternate;
+    }
+
+    .pipeline-step.success {
+      border-color: #99f6e4;
+      background: var(--success-soft);
+      transform: translateY(-2px);
+    }
+
+    .pipeline-step.model {
+      border-color: #c4b5fd;
+      background: #f5f3ff;
+    }
+
+    .step-number {
+      display: inline-grid;
+      width: 24px;
+      height: 24px;
+      margin-bottom: 10px;
+      place-items: center;
+      border-radius: 999px;
+      background: var(--primary);
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .pipeline-step.active .step-number {
+      background: var(--accent);
+    }
+
+    .pipeline-step.success .step-number {
+      background: var(--success);
+    }
+
+    .step-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .controls-card,
+    .metrics-card,
+    .card {
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 14px;
+      align-items: end;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    select {
+      width: 100%;
+      min-height: 40px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .helper-text {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .metric {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      margin-top: 8px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .output-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .output-card {
+      min-height: 240px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .output-card h2 {
+      margin-bottom: 12px;
+      font-size: 18px;
+    }
+
+    .kv {
+      display: grid;
+      gap: 9px;
+    }
+
+    .kv div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .kv strong {
+      color: var(--text);
+    }
+
+    pre {
+      max-height: 168px;
+      min-height: 168px;
+      margin: 0;
+      overflow: auto;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 8px;
+      max-height: 300px;
+      overflow: auto;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: white;
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .timeline-dot {
+      width: 10px;
+      height: 10px;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .timeline-item.success .timeline-dot {
+      background: var(--success);
+    }
+
+    .timeline-time {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .details-panel {
+      display: none;
+    }
+
+    .details-panel.open {
+      display: block;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .warning-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-left: 5px solid var(--warning);
+      border-radius: 8px;
+      background: var(--warning-soft);
+      color: #7c2d12;
+      line-height: 1.55;
+    }
+
+    .bonus-section {
+      margin-top: 28px;
+    }
+
+    .bonus-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .flow-list {
+      margin: 0;
+      padding-left: 22px;
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .concept-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .concept-table th,
+    .concept-table td {
+      padding: 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .concept-table th {
+      background: #eef2ff;
+    }
+
+    .bonus-code {
+      max-height: 420px;
+      min-height: auto;
+      margin-top: 12px;
+    }
+
+    .commands-toggle {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+    }
+
+    .commands-toggle summary {
+      padding: 14px 16px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .commands-toggle-content {
+      display: grid;
+      gap: 14px;
+      padding: 0 16px 16px;
+    }
+
+    .mini-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .mini-list li {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .mini-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .mini-list strong {
+      color: var(--text);
+    }
+
+    .path-flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    .path-pill {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .read-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .read-stat {
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+    }
+
+    .read-stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .read-stat strong {
+      display: block;
+      margin-top: 5px;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .read-events-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .read-event-row {
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .read-event-row strong {
+      color: var(--text);
+    }
+
+    .read-success {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      background: var(--success-soft);
+      color: #134e4a;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .read-success.visible {
+      display: block;
+    }
+
+    @keyframes pulse {
+      from {
+        box-shadow: 0 0 0 rgba(79, 70, 229, 0);
+      }
+
+      to {
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .pipeline-grid,
+      .metrics-grid,
+      .output-grid,
+      .details-grid,
+      .bonus-grid,
+      .read-summary {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .nav,
+      .nav-actions,
+      .controls {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .control-row {
+        grid-template-columns: 1fr;
+      }
+
+      .pipeline-grid,
+      .metrics-grid,
+      .output-grid,
+      .details-grid,
+      .bonus-grid,
+      .read-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .page {
+        padding: 16px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <nav class="nav">
+      <a class="brand" href="technical.html">NoSQL Live Demo</a>
+      <div class="nav-actions">
+        <a class="nav-link" href="shop.html">E-Ticaret Simülasyonuna Dön</a>
+        <button class="light" type="button" onclick="clearFlow()">Akışı Temizle</button>
+        <button class="secondary" id="detailsToggle" type="button" onclick="toggleDetails()">Teknik Detayları Göster</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <h1>NoSQL Live Demo: Cassandra & HBase</h1>
+      <p>Frontend event üretir, REST API backend'e gönderir, backend Cassandra'ya yazar; HBase karşılığı model olarak gösterilir.</p>
+    </section>
+
+    <section class="pipeline-grid" id="pipeline">
+      <div class="pipeline-step" data-step="frontend">
+        <span class="step-number">1</span>
+        <span class="step-label">Frontend Event</span>
+      </div>
+      <div class="pipeline-step" data-step="rest">
+        <span class="step-number">2</span>
+        <span class="step-label">REST API</span>
+      </div>
+      <div class="pipeline-step" data-step="backend">
+        <span class="step-number">3</span>
+        <span class="step-label">Backend</span>
+      </div>
+      <div class="pipeline-step" data-step="write">
+        <span class="step-number">4</span>
+        <span class="step-label">Cassandra Write</span>
+      </div>
+      <div class="pipeline-step" data-step="read">
+        <span class="step-number">5</span>
+        <span class="step-label">Cassandra Read</span>
+      </div>
+      <div class="pipeline-step" data-step="hbase">
+        <span class="step-number">6</span>
+        <span class="step-label">HBase Model</span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <h2>Demo Kontrolleri</h2>
+      <div class="control-row">
+        <div class="field">
+          <label for="eventProductSelect">Event üretilecek ürün</label>
+          <select id="eventProductSelect">
+            <option value="product_laptop_001">Laptop Pro 14 / product_laptop_001</option>
+            <option value="product_phone_001">Akıllı Telefon X / product_phone_001</option>
+            <option value="product_headphone_001">Kablosuz Kulaklık / product_headphone_001</option>
+            <option value="product_mouse_001" selected>Gaming Mouse / product_mouse_001</option>
+          </select>
+        </div>
+
+        <div class="controls">
+          <button type="button" onclick="sendDemoEvent('PRODUCT_VIEW')">PRODUCT_VIEW Event Üret</button>
+          <button class="success" type="button" onclick="sendDemoEvent('ADD_TO_CART')">ADD_TO_CART Event Üret</button>
+          <button class="secondary" type="button" onclick="sendDemoEvent('ADD_TO_FAVORITES')">ADD_TO_FAVORITES Event Üret</button>
+          <button class="light" type="button" onclick="readEvents()">Cassandra'dan Oku</button>
+          <button class="light" type="button" onclick="checkHealth()">Health Check</button>
+        </div>
+      </div>
+      <div class="helper-text">
+        Event üret butonları Cassandra'ya yeni kayıt yazar. Cassandra'dan Oku butonu yeni kayıt üretmez;
+        Cassandra'ya daha önce yazılmış eventleri SELECT ile geri getirir.
+      </div>
+    </section>
+
+    <section class="card metrics-card">
+      <h2>Demo Metrikleri</h2>
+      <div class="metrics-grid">
+        <div class="metric">
+          <div class="metric-label">Cassandra Status</div>
+          <div class="metric-value" id="metricCassandraStatus">UNKNOWN</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Write Latency</div>
+          <div class="metric-value" id="metricWriteLatency">-</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Event Count</div>
+          <div class="metric-value" id="metricEventCount">0</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Client Port</div>
+          <div class="metric-value" id="metricClientPort">9042</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">HBase Mode</div>
+          <div class="metric-value" id="metricHbaseMode">MODEL_ONLY</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="output-grid">
+      <article class="output-card">
+        <h2>Son İşlem</h2>
+        <div class="kv" id="lastOperation">
+          <div><strong>productName</strong><span>-</span></div>
+          <div><strong>eventType</strong><span>-</span></div>
+          <div><strong>createdAt</strong><span>-</span></div>
+          <div><strong>writeLatency</strong><span>-</span></div>
+          <div><strong>eventCount</strong><span>-</span></div>
+        </div>
+      </article>
+
+      <article class="output-card">
+        <h2>Cassandra'ya Yazılan Veri</h2>
+        <pre id="cassandraWriteJson">Henüz POST yapılmadı.</pre>
+      </article>
+
+      <article class="output-card">
+        <h2>Cassandra'dan Okunan Son Eventler</h2>
+        <div class="read-summary">
+          <div class="read-stat">
+            <span>Son Cassandra Okuma Zamanı</span>
+            <strong id="lastReadTime">-</strong>
+          </div>
+          <div class="read-stat">
+            <span>Okunan Kayıt Sayısı</span>
+            <strong id="readRecordCount">0</strong>
+          </div>
+        </div>
+        <div id="cassandraReadList" class="read-events-list">
+          <div class="read-event-row">Henüz okuma yapılmadı.</div>
+        </div>
+        <div id="readBackSuccess" class="read-success">
+          Son yazılan event Cassandra'dan başarıyla geri okundu.
+        </div>
+      </article>
+
+      <article class="output-card">
+        <h2>HBase Model Karşılığı</h2>
+        <pre id="hbaseJson">Henüz model oluşmadı.</pre>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Canlı Timeline / Olay Akışı</h2>
+      <div id="timeline" class="timeline">
+        <div class="timeline-item">
+          <span class="timeline-dot"></span>
+          <span class="timeline-time">--:--:--</span>
+          <span>Demo hazır. Event üretin veya shop sayfasından gelen son event'i görüntüleyin.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Cassandra Tablo Tasarım Kararı</h2>
+      <ul class="mini-list">
+        <li><strong>Sorgu ihtiyacı:</strong> Bir kullanıcının belirli bir gündeki eventlerini hızlı listelemek.</li>
+        <li><strong>Tablo:</strong> user_events</li>
+        <li><strong>Primary Key:</strong> PRIMARY KEY ((user_id, event_date), created_at)</li>
+        <li><strong>Partition Key:</strong> user_id + event_date</li>
+        <li><strong>Clustering Column:</strong> created_at DESC</li>
+      </ul>
+      <p style="margin-top: 12px;">
+        Cassandra'da tablo tasarımı sorguya göre yapılır. Bu sorguda partition key'in tamamı verildiği için
+        Cassandra ilgili partition'a doğrudan gider.
+      </p>
+      <h3 style="margin-top: 16px;">Alternatif Sorgu Örnekleri</h3>
+      <ul class="mini-list">
+        <li>
+          <strong>Alternatif sorgu 1:</strong> Ürünün belirli bir gündeki eventlerini listelemek.
+          Örnek partition key: product_id + event_date
+        </li>
+        <li>
+          <strong>Alternatif sorgu 2:</strong> Belirli bir event tipinin belirli gündeki kayıtlarını listelemek.
+          Örnek partition key: event_type + event_date
+        </li>
+      </ul>
+      <p style="margin-top: 12px;">
+        Cassandra'da tablo tasarımı sorguya göre değişir. Bu demo kullanıcı + tarih bazlı event sorgusunu
+        hedeflediği için user_id + event_date partition key'i kullanır.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Cassandra Write Path</h2>
+      <div class="path-flow">
+        <span class="path-pill">Backend CQL INSERT gönderir</span>
+        <span>→</span>
+        <span class="path-pill">Commit Log</span>
+        <span>→</span>
+        <span class="path-pill">Memtable</span>
+        <span>→</span>
+        <span class="path-pill">Client'a başarı cevabı</span>
+        <span>→</span>
+        <span class="path-pill">SSTable / Compaction</span>
+      </div>
+      <p>
+        Cassandra yazma performansını commit log + memtable + SSTable mimarisiyle sağlar. Bu yüzden
+        event/log/clickstream gibi yazma yoğun veriler için uygundur.
+      </p>
+    </section>
+
+    <section class="card details-panel" id="technicalDetails">
+      <h2>Teknik Detaylar</h2>
+      <div class="details-grid">
+        <div>
+          <h3>CQL INSERT</h3>
+          <pre>INSERT INTO user_events
+(user_id, event_date, created_at, event_type, product_id, page_url)
+VALUES (?, ?, ?, ?, ?, ?)</pre>
+        </div>
+        <div>
+          <h3>CQL SELECT</h3>
+          <pre>SELECT *
+FROM user_events
+WHERE user_id = 'user_101'
+AND event_date = '2026-05-14';</pre>
+        </div>
+        <div>
+          <h3>Cassandra Primary Key</h3>
+          <pre>PRIMARY KEY ((user_id, event_date), created_at)
+Partition Key: user_id + event_date
+Clustering Column: created_at</pre>
+        </div>
+        <div>
+          <h3>HBase Model Örneği</h3>
+          <pre>Row Key: user_101#2026-05-14#timestamp
+Column Family: info
+Qualifiers: event_type, product_id, page_url, created_at</pre>
+        </div>
+      </div>
+      <div class="warning-box">
+        Bu demo tek node Cassandra ile geliştirme/test amacıyla çalışır. Gerçek fault tolerance göstermek için
+        3+ node Cassandra cluster gerekir. HBase production ortamında genellikle HDFS + ZooKeeper + RegionServer
+        yapısıyla çalışır.
+      </div>
+    </section>
+
+    <section class="bonus-section card">
+      <h2>Bonus Canlı Cluster Demo</h2>
+      <p>
+        Bu bölüm terminalde canlı gösterilir. Ana web demo frontend → backend → tek node Cassandra
+        akışını gösterirken, bu bonus demo Cassandra'nın replication ve node arızasına dayanıklılık
+        mantığını gösterir.
+      </p>
+
+      <div class="bonus-grid" style="margin-top: 16px;">
+        <div>
+          <h3>Akış</h3>
+          <ol class="flow-list">
+            <li>3 Cassandra node çalıştırılır.</li>
+            <li>Replication Factor = 3 keyspace oluşturulur.</li>
+            <li>QUORUM consistency ile veri yazılır.</li>
+            <li>cassandra-node1 kapatılır.</li>
+            <li>cassandra-node2 üzerinden aynı veri okunur.</li>
+            <li>Veri okunabiliyorsa replication mantığı gösterilmiş olur.</li>
+          </ol>
+        </div>
+
+        <div>
+          <h3>Teknik Tablo</h3>
+          <table class="concept-table">
+            <tbody>
+              <tr>
+                <td>Node sayısı</td>
+                <td>3</td>
+              </tr>
+              <tr>
+                <td>Replication Factor</td>
+                <td>3</td>
+              </tr>
+              <tr>
+                <td>Consistency Level</td>
+                <td>QUORUM</td>
+              </tr>
+              <tr>
+                <td>Kapatılan node</td>
+                <td>cassandra-node1</td>
+              </tr>
+              <tr>
+                <td>Okuma yapılan node</td>
+                <td>cassandra-node2</td>
+              </tr>
+              <tr>
+                <td>Amaç</td>
+                <td>Veri diğer node'larda da olduğu için sistemin devam ettiğini göstermek</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="warning-box">
+        Bu bonus demo ana web uygulamasına bağlı değildir; terminal üzerinden gösterilir.
+      </div>
+
+      <details class="commands-toggle">
+        <summary>Komutları Göster</summary>
+        <div class="commands-toggle-content">
+          <pre class="bonus-code">docker network create cassandra-cluster-net
+
+docker run --name cassandra-node1 \
+  --network cassandra-cluster-net \
+  -p 9142:9042 \
+  -e CASSANDRA_CLUSTER_NAME=BonusCluster \
+  -e CASSANDRA_DC=datacenter1 \
+  -e CASSANDRA_RACK=rack1 \
+  -e CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch \
+  -e MAX_HEAP_SIZE=768M \
+  -e HEAP_NEWSIZE=256M \
+  -d cassandra:4.1
+
+docker run --name cassandra-node2 \
+  --network cassandra-cluster-net \
+  -p 9242:9042 \
+  -e CASSANDRA_CLUSTER_NAME=BonusCluster \
+  -e CASSANDRA_SEEDS=cassandra-node1 \
+  -e CASSANDRA_DC=datacenter1 \
+  -e CASSANDRA_RACK=rack1 \
+  -e CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch \
+  -e MAX_HEAP_SIZE=768M \
+  -e HEAP_NEWSIZE=256M \
+  -d cassandra:4.1
+
+docker run --name cassandra-node3 \
+  --network cassandra-cluster-net \
+  -p 9342:9042 \
+  -e CASSANDRA_CLUSTER_NAME=BonusCluster \
+  -e CASSANDRA_SEEDS=cassandra-node1 \
+  -e CASSANDRA_DC=datacenter1 \
+  -e CASSANDRA_RACK=rack1 \
+  -e CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch \
+  -e MAX_HEAP_SIZE=768M \
+  -e HEAP_NEWSIZE=256M \
+  -d cassandra:4.1
+
+docker exec -it cassandra-node1 nodetool status
+
+docker exec -it cassandra-node1 cqlsh</pre>
+
+          <pre class="bonus-code">CREATE KEYSPACE IF NOT EXISTS bonusdemo
+WITH replication = {
+  'class': 'NetworkTopologyStrategy',
+  'datacenter1': 3
+};
+
+USE bonusdemo;
+
+CREATE TABLE IF NOT EXISTS user_events (
+    user_id text,
+    event_date date,
+    created_at timestamp,
+    event_type text,
+    product_id text,
+    PRIMARY KEY ((user_id, event_date), created_at)
+) WITH CLUSTERING ORDER BY (created_at DESC);
+
+CONSISTENCY QUORUM;
+
+INSERT INTO user_events
+(user_id, event_date, created_at, event_type, product_id)
+VALUES (
+  'user_101',
+  '2026-05-14',
+  toTimestamp(now()),
+  'PRODUCT_VIEW',
+  'product_mouse_001'
+);
+
+SELECT *
+FROM user_events
+WHERE user_id = 'user_101'
+AND event_date = '2026-05-14';</pre>
+
+          <pre class="bonus-code">docker stop cassandra-node1
+
+docker exec -it cassandra-node2 nodetool status
+
+docker exec -it cassandra-node2 cqlsh
+
+CONSISTENCY QUORUM;
+
+USE bonusdemo;
+
+SELECT *
+FROM user_events
+WHERE user_id = 'user_101'
+AND event_date = '2026-05-14';</pre>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE_URL = window.location.protocol === "file:"
+      ? "http://localhost:3000"
+      : "";
+    const LAST_EVENT_KEY = "nosqlShopLastEvent";
+    const demoProducts = [
+      {
+        productName: "Laptop Pro 14",
+        productId: "product_laptop_001",
+        pageUrl: "/products/product_laptop_001"
+      },
+      {
+        productName: "Akıllı Telefon X",
+        productId: "product_phone_001",
+        pageUrl: "/products/product_phone_001"
+      },
+      {
+        productName: "Kablosuz Kulaklık",
+        productId: "product_headphone_001",
+        pageUrl: "/products/product_headphone_001"
+      },
+      {
+        productName: "Gaming Mouse",
+        productId: "product_mouse_001",
+        pageUrl: "/products/product_mouse_001"
+      }
+    ];
+    const PRODUCT_NAMES = {
+      product_laptop_001: "Laptop Pro 14",
+      product_phone_001: "Akıllı Telefon X",
+      product_headphone_001: "Kablosuz Kulaklık",
+      product_mouse_001: "Gaming Mouse",
+      product_55: "Demo Ürünü",
+      keyword_laptop: "Laptop Araması"
+    };
+    let lastEvent = null;
+
+    function apiUrl(path) {
+      return `${API_BASE_URL}${path}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        }[char];
+      });
+    }
+
+    function delay(ms) {
+      return new Promise(function (resolve) {
+        setTimeout(resolve, ms);
+      });
+    }
+
+    function setMetric(id, value) {
+      document.getElementById(id).textContent = value;
+    }
+
+    function setJson(id, value) {
+      document.getElementById(id).textContent =
+        typeof value === "string" ? value : JSON.stringify(value, null, 2);
+    }
+
+    function formatReadTime() {
+      return new Date().toLocaleTimeString("tr-TR");
+    }
+
+    function getSelectedDemoProduct() {
+      const selectedProductId = document.getElementById("eventProductSelect").value;
+      return demoProducts.find(function (product) {
+        return product.productId === selectedProductId;
+      }) || demoProducts[0];
+    }
+
+    function resetPipeline() {
+      document.querySelectorAll(".pipeline-step").forEach(function (step) {
+        step.classList.remove("active", "success", "model");
+      });
+    }
+
+    function markStep(stepName, state) {
+      const step = document.querySelector(`[data-step="${stepName}"]`);
+      if (!step) {
+        return;
+      }
+
+      step.classList.remove("active", "success", "model");
+      step.classList.add(state);
+
+      if (stepName === "hbase" && state === "success") {
+        step.classList.add("model");
+      }
+    }
+
+    function addTimeline(message, type = "info") {
+      const timeline = document.getElementById("timeline");
+      const firstPlaceholder = timeline.textContent.includes("Demo hazır.");
+      const item = document.createElement("div");
+      item.className = `timeline-item ${type === "success" ? "success" : ""}`;
+      item.innerHTML = `
+        <span class="timeline-dot"></span>
+        <span class="timeline-time">${new Date().toLocaleTimeString("tr-TR")}</span>
+        <span>${escapeHtml(message)}</span>
+      `;
+
+      if (firstPlaceholder) {
+        timeline.innerHTML = "";
+      }
+
+      timeline.prepend(item);
+
+      while (timeline.children.length > 24) {
+        timeline.removeChild(timeline.lastElementChild);
+      }
+    }
+
+    async function sendDemoEvent(eventType) {
+      const selectedProduct = getSelectedDemoProduct();
+
+      resetPipeline();
+      markStep("frontend", "active");
+      addTimeline(`Frontend event üretildi: ${selectedProduct.productName} → ${eventType}`);
+      await delay(220);
+
+      markStep("frontend", "success");
+      markStep("rest", "active");
+      addTimeline(`POST /api/events çağrıldı: ${selectedProduct.productId}`);
+      await delay(220);
+
+      markStep("rest", "success");
+      markStep("backend", "active");
+      addTimeline("Backend event'i aldı");
+
+      try {
+        const response = await fetch(apiUrl("/api/events"), {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            eventType,
+            productId: selectedProduct.productId,
+            pageUrl: selectedProduct.pageUrl
+          })
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || data.message || "Event yazılamadı.");
+        }
+
+        lastEvent = {
+          productName: selectedProduct.productName,
+          productId: selectedProduct.productId,
+          eventType,
+          response: data,
+          savedAt: new Date().toISOString()
+        };
+        localStorage.setItem(LAST_EVENT_KEY, JSON.stringify(lastEvent));
+
+        markStep("backend", "success");
+        markStep("write", "success");
+        addTimeline("Cassandra INSERT başarılı", "success");
+        addTimeline("Cassandra response döndü", "success");
+
+        markStep("hbase", "success");
+        addTimeline("HBase modeli oluşturuldu", "success");
+
+        renderLastEvent(lastEvent);
+        await readEvents({ fromPipeline: true });
+      } catch (error) {
+        addTimeline(`Hata: ${error.message}`);
+        markStep("backend", "active");
+      }
+    }
+
+    async function readEvents(options = {}) {
+      const fromPipeline = options.fromPipeline === true;
+
+      if (!fromPipeline) {
+        markStep("read", "active");
+        addTimeline("GET /api/events/user_101/{today} çağrıldı");
+      }
+
+      try {
+        const today = new Date().toISOString().split("T")[0];
+        const response = await fetch(apiUrl(`/api/events/user_101/${today}`));
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || data.message || "Cassandra okuması başarısız.");
+        }
+
+        const rows = data.rows || [];
+        renderReadResults(rows);
+        markStep("read", "success");
+        addTimeline("Cassandra SELECT sonucu döndü", "success");
+        addTimeline(`${rows.length} kayıt okundu`, "success");
+      } catch (error) {
+        addTimeline(`Okuma hatası: ${error.message}`);
+      }
+    }
+
+    function renderReadResults(rows) {
+      document.getElementById("lastReadTime").textContent = formatReadTime();
+      document.getElementById("readRecordCount").textContent = rows.length;
+
+      const readList = document.getElementById("cassandraReadList");
+      const successBox = document.getElementById("readBackSuccess");
+      readList.innerHTML = "";
+      successBox.classList.remove("visible");
+
+      if (!rows.length) {
+        readList.innerHTML = '<div class="read-event-row">Bugün için kayıt yok.</div>';
+        return;
+      }
+
+      rows.slice(0, 5).forEach(function (row) {
+        const item = document.createElement("div");
+        item.className = "read-event-row";
+        item.innerHTML = `
+          <strong>${escapeHtml(row.event_type)}</strong><br>
+          product_id: ${escapeHtml(row.product_id)}<br>
+          created_at: ${escapeHtml(row.created_at)}
+        `;
+        readList.appendChild(item);
+      });
+
+      if (isLastWrittenEvent(rows[0])) {
+        successBox.classList.add("visible");
+      }
+    }
+
+    function isLastWrittenEvent(row) {
+      if (!lastEvent || !lastEvent.response || !lastEvent.response.cassandraData || !row) {
+        return false;
+      }
+
+      const writtenEvent = lastEvent.response.cassandraData;
+      return writtenEvent.productId === row.product_id &&
+        writtenEvent.eventType === row.event_type &&
+        writtenEvent.createdAt === row.created_at;
+    }
+
+    async function checkHealth() {
+      try {
+        const response = await fetch(apiUrl("/api/health"));
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.cassandra && data.cassandra.error ? data.cassandra.error : "Health check başarısız.");
+        }
+
+        setMetric("metricCassandraStatus", data.cassandra.status);
+        setMetric("metricClientPort", data.cassandra.clientPort);
+        setMetric("metricHbaseMode", data.hbase.status);
+        setMetric("metricEventCount", data.metrics.eventCount);
+        addTimeline("Health Check: Cassandra UP", "success");
+      } catch (error) {
+        setMetric("metricCassandraStatus", "DOWN");
+        addTimeline(`Health Check hatası: ${error.message}`);
+      }
+    }
+
+    function renderLastEvent(eventEnvelope) {
+      const data = eventEnvelope.response || {};
+      const cassandraData = data.cassandraData || {};
+      const hbaseRepresentation = data.hbaseRepresentation || {};
+
+      document.getElementById("lastOperation").innerHTML = `
+        <div><strong>productName</strong><span>${escapeHtml(eventEnvelope.productName)}</span></div>
+        <div><strong>eventType</strong><span>${escapeHtml(eventEnvelope.eventType)}</span></div>
+        <div><strong>createdAt</strong><span>${escapeHtml(cassandraData.createdAt)}</span></div>
+        <div><strong>writeLatency</strong><span>${escapeHtml(data.writeLatency)}</span></div>
+        <div><strong>eventCount</strong><span>${escapeHtml(data.eventCount)}</span></div>
+      `;
+      setJson("cassandraWriteJson", cassandraData);
+      setJson("hbaseJson", hbaseRepresentation);
+      setMetric("metricWriteLatency", data.writeLatency || "-");
+      setMetric("metricEventCount", typeof data.eventCount === "number" ? data.eventCount : "-");
+      setMetric("metricCassandraStatus", "UP");
+    }
+
+    function loadLastEventFromStorage() {
+      const raw = localStorage.getItem(LAST_EVENT_KEY);
+      if (!raw) {
+        return;
+      }
+
+      try {
+        lastEvent = JSON.parse(raw);
+        if (lastEvent && lastEvent.response) {
+          renderLastEvent(lastEvent);
+          markStep("frontend", "success");
+          markStep("rest", "success");
+          markStep("backend", "success");
+          markStep("write", "success");
+          markStep("hbase", "success");
+          addTimeline(`Shop sayfasından gelen son event yüklendi: ${lastEvent.productName} → ${lastEvent.eventType}`, "success");
+        }
+      } catch (error) {
+        localStorage.removeItem(LAST_EVENT_KEY);
+      }
+    }
+
+    function clearFlow() {
+      resetPipeline();
+      localStorage.removeItem(LAST_EVENT_KEY);
+      lastEvent = null;
+      document.getElementById("lastOperation").innerHTML = `
+        <div><strong>productName</strong><span>-</span></div>
+        <div><strong>eventType</strong><span>-</span></div>
+        <div><strong>createdAt</strong><span>-</span></div>
+        <div><strong>writeLatency</strong><span>-</span></div>
+        <div><strong>eventCount</strong><span>-</span></div>
+      `;
+      setJson("cassandraWriteJson", "Henüz POST yapılmadı.");
+      document.getElementById("lastReadTime").textContent = "-";
+      document.getElementById("readRecordCount").textContent = "0";
+      document.getElementById("cassandraReadList").innerHTML =
+        '<div class="read-event-row">Henüz okuma yapılmadı.</div>';
+      document.getElementById("readBackSuccess").classList.remove("visible");
+      setJson("hbaseJson", "Henüz model oluşmadı.");
+      setMetric("metricWriteLatency", "-");
+      document.getElementById("timeline").innerHTML = "";
+      addTimeline("Ekran akışı temizlendi; Cassandra verisi silinmedi.");
+    }
+
+    function toggleDetails() {
+      const details = document.getElementById("technicalDetails");
+      const button = document.getElementById("detailsToggle");
+      const isOpen = details.classList.toggle("open");
+      button.textContent = isOpen ? "Teknik Detayları Gizle" : "Teknik Detayları Göster";
+    }
+
+    loadLastEventFromStorage();
+    checkHealth();
+  </script>
+</body>
+</html>

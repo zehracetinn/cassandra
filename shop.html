@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoSQL Shop Demo</title>
+
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #172033;
+      --muted: #637083;
+      --border: #e2e8f0;
+      --primary: #1f2937;
+      --accent: #0f766e;
+      --accent-soft: #ecfdf5;
+      --info: #4f46e5;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: white;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button:disabled {
+      cursor: default;
+      opacity: 0.72;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 24px;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .nav-link {
+      padding: 11px 15px;
+      font-size: 14px;
+    }
+
+    .page {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 30px 24px 56px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .hero-main,
+    .panel,
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-main {
+      padding: 32px;
+    }
+
+    .hero-main h1 {
+      margin: 0;
+      font-size: 38px;
+      line-height: 1.12;
+    }
+
+    .hero-main p {
+      max-width: 720px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .note-box {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border-left: 5px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: #134e4a;
+      line-height: 1.6;
+    }
+
+    .hero-side,
+    .side-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      padding: 20px;
+    }
+
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .panel p {
+      margin: 6px 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .last-action {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .last-action strong {
+      color: #1e3a8a;
+    }
+
+    .shop-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .catalog-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 4px 0 16px;
+    }
+
+    .catalog-head h2 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .catalog-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .product-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 410px;
+      overflow: hidden;
+    }
+
+    .favorite-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .product-visual {
+      display: grid;
+      place-items: center;
+      min-height: 128px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 50px;
+    }
+
+    .product-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      padding: 18px;
+    }
+
+    .product-body h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .product-meta {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .product-description {
+      margin: 12px 0 0;
+      color: #475467;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .price {
+      margin: 14px 0 0;
+      color: var(--accent);
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .product-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin-top: auto;
+      padding-top: 18px;
+    }
+
+    .product-actions button,
+    .modal-actions button,
+    .clear-button {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .product-actions button:nth-child(2),
+    .modal-actions button:first-child {
+      background: var(--accent);
+    }
+
+    .product-actions button:nth-child(3),
+    .modal-actions button:nth-child(2) {
+      background: var(--info);
+    }
+
+    .summary-panel {
+      position: sticky;
+      top: 86px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .status-tile {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+    }
+
+    .status-label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .status-value {
+      display: block;
+      margin-top: 6px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .list {
+      display: grid;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .list-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .list-row strong {
+      display: block;
+      color: var(--text);
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .clear-button {
+      margin-top: 12px;
+      background: var(--danger);
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 60;
+      width: min(440px, calc(100vw - 48px));
+      padding: 16px 18px;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: #14532d;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      border-color: #fecaca;
+      background: var(--danger-soft);
+      color: #991b1b;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(15, 23, 42, 0.54);
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: min(620px, 100%);
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 24px 80px rgba(15, 23, 42, 0.28);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .modal-close {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text);
+      font-size: 22px;
+    }
+
+    .modal-body {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .modal-icon {
+      display: grid;
+      height: 120px;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      font-size: 58px;
+    }
+
+    .modal-info {
+      display: grid;
+      gap: 8px;
+    }
+
+    .modal-info p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 20px 20px;
+    }
+
+    @media (max-width: 1050px) {
+      .hero,
+      .shop-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav,
+      .catalog-head {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .hero-main h1 {
+        font-size: 30px;
+      }
+
+      .products-grid,
+      .status-grid,
+      .modal-body,
+      .modal-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .page {
+        padding: 22px 16px 44px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <nav class="nav">
+      <a class="brand" href="shop.html">NoSQL Shop Demo</a>
+      <a class="nav-link" href="technical.html">Canlı Demo Panelini Aç</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="hero-main">
+        <h1>E-Ticaret Event Simülasyonu</h1>
+        <p>
+          Ürün görüntüleme, sepete ekleme ve favoriye alma davranışları gerçek bir
+          frontend state'i gibi çalışır. Her aksiyon aynı zamanda Cassandra'ya yazılan
+          kullanıcı davranış event'i üretir.
+        </p>
+        <div class="note-box">
+          Bu sayfada sepet ve favoriler frontend state olarak simüle edilir. Cassandra'ya ise bu işlemlerin event/log kaydı yazılır. Amaç Cassandra'nın yüksek hacimli kullanıcı davranış verilerini saklama rolünü göstermektir.
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="panel">
+          <h2 class="panel-title">NoSQL Akışı</h2>
+          <p>Frontend → REST API → Backend → Cassandra Driver → Cassandra</p>
+          <p>HBase karşılığı teknik panelde row key + column family modeli olarak gösterilir.</p>
+        </div>
+
+        <div id="lastActionBox" class="panel last-action">
+          <h2 class="panel-title">Son Kullanıcı Aksiyonu</h2>
+          <p>Henüz ürün aksiyonu yok.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="shop-layout">
+      <div>
+        <div class="catalog-head">
+          <div>
+            <h2>Ürünler</h2>
+            <p>Ürün detayına girin, sepete ekleyin veya favorilere alın.</p>
+          </div>
+        </div>
+
+        <div id="productsGrid" class="products-grid"></div>
+      </div>
+
+      <aside class="summary-panel side-stack">
+        <div class="panel">
+          <h2 class="panel-title">Kullanıcı Durumu</h2>
+          <div class="status-grid">
+            <div class="status-tile">
+              <span class="status-label">Sepetteki ürün</span>
+              <span id="statusCartCount" class="status-value">0</span>
+            </div>
+            <div class="status-tile">
+              <span class="status-label">Sepet toplamı</span>
+              <span id="statusCartTotal" class="status-value">0 TL</span>
+            </div>
+            <div class="status-tile">
+              <span class="status-label">Favori sayısı</span>
+              <span id="statusFavoriteCount" class="status-value">0</span>
+            </div>
+            <div class="status-tile">
+              <span class="status-label">Son event type</span>
+              <span id="statusLastEvent" class="status-value">-</span>
+            </div>
+            <div class="status-tile">
+              <span class="status-label">Son latency</span>
+              <span id="statusLatency" class="status-value">-</span>
+            </div>
+            <div class="status-tile">
+              <span class="status-label">Cassandra count</span>
+              <span id="statusEventCount" class="status-value">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel-title">Sepet Özeti</h2>
+          <div id="cartSummary" class="list">
+            <div class="empty-state">Sepet boş.</div>
+          </div>
+          <div class="cart-total">
+            <span>Toplam</span>
+            <span id="cartTotal">0 TL</span>
+          </div>
+          <button class="clear-button" type="button" onclick="clearCart()">Sepeti Temizle</button>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel-title">Favoriler</h2>
+          <div id="favoritesList" class="list">
+            <div class="empty-state">Henüz favori ürün yok.</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div id="productModal" class="modal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle">Ürün Detayı</h2>
+        <button class="modal-close" type="button" onclick="closeProductModal()" aria-label="Kapat">×</button>
+      </div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API_BASE_URL = window.location.protocol === "file:"
+      ? "http://localhost:3000"
+      : "";
+    const LAST_EVENT_KEY = "nosqlShopLastEvent";
+    const products = [
+      {
+        name: "Laptop Pro 14",
+        productId: "product_laptop_001",
+        price: 42999,
+        category: "Electronics",
+        icon: "💻",
+        description: "Taşınabilir iş istasyonu performansı, yüksek çözünürlüklü ekran ve uzun pil ömrü."
+      },
+      {
+        name: "Akıllı Telefon X",
+        productId: "product_phone_001",
+        price: 29999,
+        category: "Mobile",
+        icon: "📱",
+        description: "Güçlü kamera sistemi, hızlı işlemci ve günlük kullanım için akıcı mobil deneyim."
+      },
+      {
+        name: "Kablosuz Kulaklık",
+        productId: "product_headphone_001",
+        price: 3499,
+        category: "Accessories",
+        icon: "🎧",
+        description: "Aktif gürültü azaltma, düşük gecikme ve uzun süreli konfor sunan kulaklık."
+      },
+      {
+        name: "Gaming Mouse",
+        productId: "product_mouse_001",
+        price: 1299,
+        category: "Accessories",
+        icon: "🖱️",
+        description: "Hassas sensör, programlanabilir tuşlar ve rekabetçi oyunlar için hafif gövde."
+      }
+    ];
+    const cart = new Map();
+    const favorites = new Set();
+    let activeModalProduct = null;
+    let lastEventEnvelope = null;
+    let toastTimer;
+
+    function apiUrl(path) {
+      return `${API_BASE_URL}${path}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        }[char];
+      });
+    }
+
+    function formatTl(value) {
+      return `${new Intl.NumberFormat("tr-TR", {
+        maximumFractionDigits: 0
+      }).format(value)} TL`;
+    }
+
+    function getCartItemCount() {
+      return Array.from(cart.values()).reduce(function (total, item) {
+        return total + item.quantity;
+      }, 0);
+    }
+
+    function getCartTotal() {
+      return Array.from(cart.values()).reduce(function (total, item) {
+        return total + item.product.price * item.quantity;
+      }, 0);
+    }
+
+    function renderProducts() {
+      const productsGrid = document.getElementById("productsGrid");
+      productsGrid.innerHTML = "";
+
+      products.forEach(function (product) {
+        const isFavorite = favorites.has(product.productId);
+        const card = document.createElement("article");
+        card.className = "product-card";
+
+        if (isFavorite) {
+          const badge = document.createElement("span");
+          badge.className = "favorite-badge";
+          badge.textContent = "Favoride";
+          card.appendChild(badge);
+        }
+
+        const visual = document.createElement("div");
+        visual.className = "product-visual";
+        visual.textContent = product.icon;
+
+        const body = document.createElement("div");
+        body.className = "product-body";
+
+        const title = document.createElement("h3");
+        title.textContent = product.name;
+
+        const meta = document.createElement("p");
+        meta.className = "product-meta";
+        meta.innerHTML = `
+          <strong>Product ID:</strong> ${escapeHtml(product.productId)}<br>
+          <strong>Category:</strong> ${escapeHtml(product.category)}
+        `;
+
+        const description = document.createElement("p");
+        description.className = "product-description";
+        description.textContent = product.description;
+
+        const price = document.createElement("div");
+        price.className = "price";
+        price.textContent = formatTl(product.price);
+
+        const actions = document.createElement("div");
+        actions.className = "product-actions";
+        actions.innerHTML = `
+          <button type="button" data-action="view">Ürünü Görüntüle</button>
+          <button type="button" data-action="cart">Sepete Ekle</button>
+          <button type="button" data-action="favorite" ${isFavorite ? "disabled" : ""}>${isFavorite ? "Favoride" : "Favoriye Ekle"}</button>
+        `;
+        actions.querySelector('[data-action="view"]').addEventListener("click", function () {
+          openProductModal(product);
+        });
+        actions.querySelector('[data-action="cart"]').addEventListener("click", function () {
+          addToCart(product);
+        });
+        actions.querySelector('[data-action="favorite"]').addEventListener("click", function () {
+          addToFavorites(product);
+        });
+
+        body.appendChild(title);
+        body.appendChild(meta);
+        body.appendChild(description);
+        body.appendChild(price);
+        body.appendChild(actions);
+        card.appendChild(visual);
+        card.appendChild(body);
+        productsGrid.appendChild(card);
+      });
+    }
+
+    function renderCartSummary() {
+      const cartSummary = document.getElementById("cartSummary");
+
+      if (!cart.size) {
+        cartSummary.innerHTML = '<div class="empty-state">Sepet boş.</div>';
+      } else {
+        cartSummary.innerHTML = "";
+        cart.forEach(function (item) {
+          const row = document.createElement("div");
+          row.className = "list-row";
+          row.innerHTML = `
+            <span><strong>${escapeHtml(item.product.name)}</strong>Adet: ${item.quantity}</span>
+            <span>${escapeHtml(formatTl(item.product.price * item.quantity))}</span>
+          `;
+          cartSummary.appendChild(row);
+        });
+      }
+
+      document.getElementById("cartTotal").textContent = formatTl(getCartTotal());
+    }
+
+    function renderFavorites() {
+      const favoritesList = document.getElementById("favoritesList");
+
+      if (!favorites.size) {
+        favoritesList.innerHTML = '<div class="empty-state">Henüz favori ürün yok.</div>';
+        return;
+      }
+
+      favoritesList.innerHTML = "";
+      favorites.forEach(function (productId) {
+        const product = products.find(function (item) {
+          return item.productId === productId;
+        });
+        const row = document.createElement("div");
+        row.className = "list-row";
+        row.innerHTML = `
+          <span><strong>${escapeHtml(product.name)}</strong>${escapeHtml(product.category)}</span>
+          <span>${escapeHtml(product.icon)}</span>
+        `;
+        favoritesList.appendChild(row);
+      });
+    }
+
+    function renderUserStatus() {
+      document.getElementById("statusCartCount").textContent = getCartItemCount();
+      document.getElementById("statusCartTotal").textContent = formatTl(getCartTotal());
+      document.getElementById("statusFavoriteCount").textContent = favorites.size;
+
+      if (!lastEventEnvelope) {
+        return;
+      }
+
+      document.getElementById("statusLastEvent").textContent = lastEventEnvelope.eventType;
+      document.getElementById("statusLatency").textContent = lastEventEnvelope.response.writeLatency;
+      document.getElementById("statusEventCount").textContent = lastEventEnvelope.response.eventCount;
+    }
+
+    function renderLastAction(lastEvent) {
+      const webFlow = String(lastEvent.response.webFlow || "").replaceAll("->", "→");
+      document.getElementById("lastActionBox").innerHTML = `
+        <h2 class="panel-title">Son Kullanıcı Aksiyonu</h2>
+        <p><strong>Ürün:</strong> ${escapeHtml(lastEvent.productName)}</p>
+        <p><strong>Event Type:</strong> ${escapeHtml(lastEvent.eventType)}</p>
+        <p><strong>Write Latency:</strong> ${escapeHtml(lastEvent.response.writeLatency)}</p>
+        <p><strong>Event Count:</strong> ${escapeHtml(lastEvent.response.eventCount)}</p>
+        <p><strong>Web Flow:</strong> ${escapeHtml(webFlow)}</p>
+      `;
+    }
+
+    function renderProductModal(product) {
+      const isFavorite = favorites.has(product.productId);
+      document.getElementById("modalTitle").textContent = product.name;
+      document.getElementById("modalContent").innerHTML = `
+        <div class="modal-body">
+          <div class="modal-icon">${escapeHtml(product.icon)}</div>
+          <div class="modal-info">
+            <p><strong>Ürün:</strong> ${escapeHtml(product.name)}</p>
+            <p><strong>Product ID:</strong> ${escapeHtml(product.productId)}</p>
+            <p><strong>Category:</strong> ${escapeHtml(product.category)}</p>
+            <p><strong>Price:</strong> ${escapeHtml(formatTl(product.price))}</p>
+            <p>${escapeHtml(product.description)}</p>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" data-modal-action="cart">Sepete Ekle</button>
+          <button type="button" data-modal-action="favorite" ${isFavorite ? "disabled" : ""}>${isFavorite ? "Favoride" : "Favoriye Ekle"}</button>
+        </div>
+      `;
+      document.querySelector('[data-modal-action="cart"]').addEventListener("click", function () {
+        addToCart(product);
+      });
+      document.querySelector('[data-modal-action="favorite"]').addEventListener("click", function () {
+        addToFavorites(product);
+      });
+    }
+
+    function openProductModal(product) {
+      activeModalProduct = product;
+      renderProductModal(product);
+      const modal = document.getElementById("productModal");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+      trackProductEvent(product, "PRODUCT_VIEW");
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById("productModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+      activeModalProduct = null;
+    }
+
+    function addToCart(product) {
+      const current = cart.get(product.productId) || {
+        product,
+        quantity: 0
+      };
+      current.quantity += 1;
+      cart.set(product.productId, current);
+      renderCartSummary();
+      renderUserStatus();
+      trackProductEvent(product, "ADD_TO_CART");
+    }
+
+    function clearCart() {
+      cart.clear();
+      renderCartSummary();
+      renderUserStatus();
+      showToast("Sepet temizlendi.");
+    }
+
+    function addToFavorites(product) {
+      if (favorites.has(product.productId)) {
+        showToast(`${product.name} zaten favorilerde.`);
+        return;
+      }
+
+      favorites.add(product.productId);
+      renderProducts();
+      renderFavorites();
+      renderUserStatus();
+
+      if (activeModalProduct && activeModalProduct.productId === product.productId) {
+        renderProductModal(product);
+      }
+
+      trackProductEvent(product, "ADD_TO_FAVORITES");
+    }
+
+    async function sendEvent(eventType, productId, pageUrl) {
+      const response = await fetch(apiUrl("/api/events"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          eventType,
+          productId,
+          pageUrl
+        })
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || data.message || "Event yazılırken hata oluştu.");
+      }
+
+      return data;
+    }
+
+    async function trackProductEvent(product, eventType) {
+      try {
+        const data = await sendEvent(
+          eventType,
+          product.productId,
+          `/products/${product.productId}`
+        );
+        const lastEvent = {
+          productName: product.name,
+          productId: product.productId,
+          category: product.category,
+          price: formatTl(product.price),
+          eventType,
+          savedAt: new Date().toISOString(),
+          response: data
+        };
+
+        lastEventEnvelope = lastEvent;
+        localStorage.setItem(LAST_EVENT_KEY, JSON.stringify(lastEvent));
+        renderLastAction(lastEvent);
+        renderUserStatus();
+        showToast(`${product.name} için ${eventType} event'i Cassandra'ya yazıldı.`);
+        return data;
+      } catch (error) {
+        showToast("Event yazılırken hata oluştu.", true);
+        return null;
+      }
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.toggle("error", isError);
+      toast.classList.add("show");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove("show");
+      }, 3600);
+    }
+
+    function restoreLastAction() {
+      const raw = localStorage.getItem(LAST_EVENT_KEY);
+      if (!raw) {
+        return;
+      }
+
+      try {
+        lastEventEnvelope = JSON.parse(raw);
+        renderLastAction(lastEventEnvelope);
+        renderUserStatus();
+      } catch (error) {
+        localStorage.removeItem(LAST_EVENT_KEY);
+      }
+    }
+
+    document.getElementById("productModal").addEventListener("click", function (event) {
+      if (event.target.id === "productModal") {
+        closeProductModal();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        closeProductModal();
+      }
+    });
+
+    renderProducts();
+    renderCartSummary();
+    renderFavorites();
+    renderUserStatus();
+    restoreLastAction();
+  </script>
+</body>
+</html>
